@@ -1,21 +1,20 @@
 import json
-import os
+from pathlib import Path
 
-ENDPOINTS_FILE = os.path.join("api", "endpoints.json")
+ENDPOINTS_FILE = Path(__file__).resolve().parent.parent / "api" / "endpoints.json"
+
 
 class FileClass:
-    
+    """Reads the API configuration stored in api/endpoints.json."""
+
+    @staticmethod
     def get_property_from_file(name):
-        try:
-            with open(ENDPOINTS_FILE) as json_file:
-                data = json.load(json_file)
-            return data[name]
-        except(FileNotFoundError, KeyError) as e:
-            raise Exception("Error when try to get the property from file: " + str(e))
-    
+        with ENDPOINTS_FILE.open() as json_file:
+            data = json.load(json_file)
+        if name not in data:
+            raise KeyError(f"Property '{name}' not found in {ENDPOINTS_FILE}")
+        return data[name]
+
+    @staticmethod
     def build_url(endpoint):
-        try:
-            base_url = FileClass.get_property_from_file('BASE_URL')
-            return base_url + endpoint
-        except Exception as e:
-            raise Exception("Error when try to build the URL: " + str(e))
+        return FileClass.get_property_from_file("BASE_URL") + endpoint

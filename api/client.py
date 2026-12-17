@@ -1,31 +1,33 @@
 import requests
-import json
+
+from helper.helper import FileClass
+
+DEFAULT_TIMEOUT = 15
+
 
 class APIClient:
-    def __init__(self, base_url=None):
-        self.base_url = self.get_url_base()
+    """Thin wrapper around requests for the automationexercise.com API."""
 
-    def get_url_base(self):
-        with open('api/endpoints.json') as json_file:
-            data = json.load(json_file)
-        return data['BASE_URL']
+    def __init__(self, base_url=None, timeout=DEFAULT_TIMEOUT):
+        self.base_url = base_url or FileClass.get_property_from_file("BASE_URL")
+        self.timeout = timeout
+        self.session = requests.Session()
+
+    def request(self, method, endpoint, **kwargs):
+        kwargs.setdefault("timeout", self.timeout)
+        return self.session.request(method, self.base_url + endpoint, **kwargs)
 
     def get(self, endpoint, params=None):
-        url = self.base_url + endpoint
-        response = requests.get(url, params=params)
-        return response
+        return self.request("GET", endpoint, params=params)
 
     def post(self, endpoint, data=None, json=None):
-        url = self.base_url + endpoint
-        response = requests.post(url, data=data, json=json)
-        return response
+        return self.request("POST", endpoint, data=data, json=json)
 
     def put(self, endpoint, data=None, json=None):
-        url = self.base_url + endpoint
-        response = requests.put(url, data=data, json=json)
-        return response
+        return self.request("PUT", endpoint, data=data, json=json)
 
     def delete(self, endpoint):
-        url = self.base_url + endpoint
-        response = requests.delete(url)
-        return response
+        return self.request("DELETE", endpoint)
+
+    def close(self):
+        self.session.close()
