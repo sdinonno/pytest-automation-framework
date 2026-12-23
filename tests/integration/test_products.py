@@ -1,28 +1,35 @@
-from api.client import APIClient
-from helper.helper import FileClass
 import pytest
 
-PRODUCT_LIST = FileClass.get_property_from_file('PRODUCTS_LIST')
-SEARCH_PRODUCT = FileClass.get_property_from_file('SEARCH')
+from helper.helper import FileClass
 
-client = APIClient()
+PRODUCT_LIST = FileClass.get_property_from_file("PRODUCTS_LIST")
+SEARCH_PRODUCT = FileClass.get_property_from_file("SEARCH")
 
-@pytest.mark.api
-@pytest.mark.products
-def test_get_all_products_list():
-    response = client.get(PRODUCT_LIST)
+pytestmark = [pytest.mark.api, pytest.mark.products]
+
+
+def test_get_all_products_list(api_client):
+    response = api_client.get(PRODUCT_LIST)
+    body = response.json()
+
     assert response.status_code == 200
+    assert body["responseCode"] == 200
+    assert body["products"], "List of products is empty."
 
-@pytest.mark.api
-@pytest.mark.products
-def test_post_should_not_be_supported_on_product_list():
-    response = client.post(PRODUCT_LIST)
-    assert response.status_code == 200
-    assert response.json().get("message") == 'This request method is not supported.', 'Error message does not match.'
 
-@pytest.mark.api
-@pytest.mark.products
-def test_post_search_product_missing_param():
-    response = client.post(SEARCH_PRODUCT)
+def test_post_should_not_be_supported_on_product_list(api_client):
+    response = api_client.post(PRODUCT_LIST)
+    body = response.json()
+
     assert response.status_code == 200
-    assert response.json().get("message") == 'Bad request, search_product parameter is missing in POST request.'
+    assert body["responseCode"] == 405
+    assert body["message"] == "This request method is not supported."
+
+
+def test_post_search_product_missing_param(api_client):
+    response = api_client.post(SEARCH_PRODUCT)
+    body = response.json()
+
+    assert response.status_code == 200
+    assert body["responseCode"] == 400
+    assert body["message"] == "Bad request, search_product parameter is missing in POST request."

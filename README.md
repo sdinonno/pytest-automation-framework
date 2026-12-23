@@ -1,85 +1,61 @@
 # pytest-automation-framework
 
-This repository provides an automation framework for testing with [pytest](https://pytest.org/) and includes example tests for the [automationexercise.com API](https://automationexercise.com/api/).
+[![API tests](https://github.com/sdinonno/pytest-automation-framework/actions/workflows/pytest-automation-framework.yml/badge.svg)](https://github.com/sdinonno/pytest-automation-framework/actions/workflows/pytest-automation-framework.yml)
 
-## Prerequisites
+API test automation framework built with **Python**, **pytest** and **requests**, running against the public [automationexercise.com API](https://automationexercise.com/api_list).
 
-- **Python 3.7 or higher**  
-  Download the latest version from [Python.org](https://www.python.org/downloads/).
-- **Git**  
-  Optional, for cloning this repository locally. Download it from [git-scm.com](https://git-scm.com/).
-- **Recommended code editor:**  
-  - [PyCharm](https://www.jetbrains.com/pycharm/)
-  - [Visual Studio Code](https://code.visualstudio.com/)
+## What it covers
 
-> It is recommended to have basic Python knowledge before working on this project.
+| Endpoint | Scenarios |
+|---|---|
+| `productsList` | List products, unsupported method (POST) |
+| `brandsList` | List brands, unsupported method (PUT) |
+| `searchProduct` | Missing `search_product` parameter |
+| `verifyLogin` | Valid user, invalid credentials, missing email or password |
 
-## Installation
+> This API always returns HTTP 200 and reports the real status in the `responseCode` field of the body, so every test asserts both.
 
-1. **Clone this repository**  
-   ```bash
-   git clone https://github.com/sdinonno/pytest-automation-framework.git
-   cd pytest-automation-framework
-   ```
+## Project structure
 
-2. **Install dependencies**  
-   Using a virtual environment is recommended but optional for this project.
-
-   ```bash
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-
-   If you have multiple Python installations, use `python3` and `pip3` instead.
-
-3. **Verify your Python installation**  
-   ```bash
-   python --version
-   ```
-   If this fails, try:
-   ```bash
-   python3 --version
-   ```
-
-## Running Tests
-
-From the project root, run:
-
-```bash
-python -m pytest
 ```
-or
-```bash
-pytest
+api/                  API client and endpoint configuration
+helper/               Configuration reader
+tests/integration/    Test cases grouped by resource
+conftest.py           Shared fixtures
+pytest.ini            pytest settings and markers
+.github/workflows/    CI pipeline
 ```
 
-This command will discover and execute all tests in the project.
+## Getting started
 
-## Project Structure
-
-- `/tests` – Contains automated test cases.
-- `/src` or `/framework` – (Optional) Source code for the automation framework.
-- `requirements.txt` – List of project dependencies.
-- `README.md` – This file.
-
-## Notes on Virtual Environments
-
-Although you can install packages globally, it is best practice to use virtual environments to avoid conflicts between projects. You can create one with:
+Requires Python 3.10 or higher.
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Linux/Mac
-venv\Scripts\activate     # On Windows
+git clone https://github.com/sdinonno/pytest-automation-framework.git
+cd pytest-automation-framework
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-Then install the dependencies as described above.
+## Running the tests
 
-## Useful Resources
+```bash
+pytest                 # full suite
+pytest -m login        # a single area: api, brands, login, products
+ruff check .           # lint
+```
 
-- [pytest official documentation](https://docs.pytest.org/en/stable/)
-- [RealPython: Python Virtual Environments Primer](https://realpython.com/python-virtual-environments-a-primer/)
-- [API Automation with Python](https://automationexercise.com/api/)
+## Configuration
 
----
+All variables are optional.
 
-Questions or suggestions? Open an issue or contact the maintainer.
+| Variable | Purpose |
+|---|---|
+| `BASE_URL` | Target API (must end with `/`). Defaults to the value in `api/endpoints.json` |
+| `TEST_USER_EMAIL` | Account used by the valid login test |
+| `TEST_USER_PASSWORD` | Password for that account |
+
+## Continuous integration
+
+GitHub Actions lints and runs the suite on every push and pull request to `main`, and publishes a JUnit report as a build artifact.

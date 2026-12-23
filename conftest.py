@@ -1,9 +1,21 @@
-from api.client import APIClient
+import os
+
 import pytest
 
-@pytest.fixture(scope="session")
-def get_api_client():
-    return APIClient()
+from api.client import APIClient
 
-def generate_custom_report(item, call):
-    yield
+
+@pytest.fixture(scope="session")
+def api_client():
+    client = APIClient(base_url=os.getenv("BASE_URL"))
+    yield client
+    client.close()
+
+
+@pytest.fixture(scope="session")
+def user_credentials():
+    """Demo account on the public practice site. Override it with env variables."""
+    return {
+        "email": os.getenv("TEST_USER_EMAIL") or "ontopcontract@gmail.com",
+        "password": os.getenv("TEST_USER_PASSWORD") or "Admin@123",
+    }
